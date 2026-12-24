@@ -201,11 +201,13 @@ def cmd_start(a):
                 os.kill(pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
+        # Close our end before waiting: on macOS a process with unread terminal
+        # output cannot finish exiting, so waiting first hangs forever.
+        os.close(fd)
         try:
             os.waitpid(pid, 0)
         except ChildProcessError:
             pass
-        os.close(fd)
 
     screen = clean(buf)
     m = SESSION_RE.search(screen)
